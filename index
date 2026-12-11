@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="utf-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+>
+
+<title>Recta de signos → TikZ</title>
+
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap"
+>
+
+<script>
+window.MathJax = {
+  tex: {
+    packages: {
+      '[+]': ['ams']
+    }
+  },
+  svg: {
+    fontCache: 'none'
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<script
+  defer
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+></script>
+
+<style>
+
+:root{
+  box-sizing:border-box;
+
+  --bg:#eef1f7;
+  --card:#ffffff;
+  --text:#1d2233;
+  --mute:#5d6580;
+  --line:#d7dbe5;
+
+  --blue:#4055b5;
+  --blue-dark:#33479f;
+
+  --yellow:#fff4b8;
+  --yellow-border:#e2c85c;
+  --yellow-text:#3b3420;
+
+  --danger:#b42318;
+}
+
+*,
+*::before,
+*::after{
+  box-sizing:inherit;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:16px/1.5 Figtree,system-ui,sans-serif;
+}
+
+main{
+  max-width:1080px;
+  margin:0 auto;
+  padding:20px 16px 260px;
+  display:grid;
+  gap:16px;
+}
+
+h1{
+  font-size:1.5rem;
+  margin:0;
+}
+
+p.sub{
+  margin:0;
+  color:var(--mute);
+}
+
+section{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+
+h2{
+  font-size:1rem;
+  margin:0 0 10px;
+}
+
+label{
+  display:block;
+  font-weight:600;
+  margin-bottom:4px;
+}
+
+input[type=text],
+select,
+textarea{
+  width:100%;
+  padding:9px 10px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:#ffffff;
+  color:#1d2233;
+  font:inherit;
+}
+
+textarea{
+  min-height:220px;
+  font:13px/1.5 ui-monospace,Consolas,monospace;
+  resize:vertical;
+}
+
+input[type=text]:hover,
+select:hover,
+textarea:hover{
+  border-color:var(--blue);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:2px;
+}
+
+.hint-highlight,
+.info{
+  margin-top:0;
+  margin-bottom:10px;
+  padding:10px 12px;
+  border:1px solid var(--yellow-border);
+  border-radius:7px;
+  background:var(--yellow);
+  color:var(--yellow-text);
+  font-size:.875rem;
+  line-height:1.55;
+}
+
+.hint-highlight code,
+.info code{
+  font-family:ui-monospace,Consolas,monospace;
+}
+
+.grid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+}
+
+.cell{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+  display:grid;
+  gap:8px;
+  background:#ffffff;
+  color:#1d2233;
+}
+
+.cell b{
+  font-weight:600;
+}
+
+.point-label-visible,
+.interval-label-visible{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:1rem;
+}
+
+.quick{
+  display:flex;
+  gap:4px;
+  flex-wrap:wrap;
+}
+
+.quick button{
+  min-width:42px;
+  padding:5px 8px;
+  border:1px solid var(--line);
+  background:#ffffff;
+  color:#1d2233;
+  border-radius:6px;
+  font:inherit;
+  cursor:pointer;
+  transition:
+    background .15s ease,
+    border-color .15s ease,
+    transform .05s ease;
+}
+
+.quick button:hover{
+  background:#f2f4f8;
+  border-color:var(--blue);
+}
+
+.quick button:active{
+  transform:translateY(1px);
+}
+
+.sg-input-row{
+  display:flex;
+  align-items:stretch;
+  gap:8px;
+}
+
+.sg-fixed{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:62px;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:#ffffff;
+  color:#1d2233;
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:600;
+  font-size:1.05rem;
+}
+
+.sg-input-row input{
+  flex:1;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+.row label{
+  display:inline-flex;
+  gap:6px;
+  align-items:center;
+  font-weight:400;
+  margin:0;
+}
+
+.btn{
+  padding:8px 16px;
+  border:0;
+  border-radius:7px;
+  background:var(--blue);
+  color:#ffffff;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+  transition:
+    background .15s ease,
+    transform .05s ease;
+}
+
+.btn:hover{
+  background:var(--blue-dark);
+}
+
+.btn:active{
+  transform:translateY(1px);
+}
+
+.err{
+  color:var(--danger);
+  font-size:.9rem;
+  margin-top:6px;
+}
+
+.small-status{
+  font-size:.9rem;
+  color:var(--mute);
+}
+
+.mult-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:400;
+  margin-top:2px;
+}
+
+.mult-box input[type=checkbox]{
+  width:auto;
+}
+
+.preview-dock{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:1000;
+
+  background:#ffffff;
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 14px rgba(0,0,0,.10);
+}
+
+.preview-dock-inner{
+  max-width:1080px;
+  margin:0 auto;
+  padding:6px 16px 8px;
+}
+
+.preview-dock-title{
+  font-size:.9rem;
+  font-weight:600;
+  margin-bottom:5px;
+  color:var(--text);
+}
+
+.preview-scroll{
+  overflow-x:auto;
+  overflow-y:hidden;
+  min-height:145px;
+  background:#ffffff;
+}
+
+.preview-scroll svg{
+  display:block;
+  margin:0 auto;
+  width:50%;
+  max-width:560px;
+  height:auto;
+  color:var(--text);
+}
+
+@media (max-width:600px){
+
+  body{
+    font-size:15px;
+  }
+
+  main{
+    padding:12px 10px 200px;
+    gap:12px;
+  }
+
+  section{
+    padding:12px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .sg-input-row{
+    gap:6px;
+  }
+
+  .sg-fixed{
+    min-width:52px;
+    padding:7px 9px;
+  }
+
+  .preview-dock-inner{
+    padding:5px 8px 7px;
+  }
+
+  .preview-dock-title{
+    font-size:.82rem;
+    margin-bottom:3px;
+  }
+
+  .preview-scroll{
+    min-height:130px;
+    overflow-x:hidden;
+    overflow-y:hidden;
+  }
+
+  .preview-scroll svg{
+    width:100%;
+    max-width:none;
+    height:auto;
+    max-height:130px;
+  }
+
+  .row{
+    gap:8px;
+  }
+
+  .btn{
+    padding:7px 11px;
+    font-size:.9rem;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+  <div>
+    <h1>Recta de signos</h1>
+    <p class="sub">
+      Generador de rectas de signos con una fila inferior adicional.
+    </p>
+  </div>
+
+
+  <section>
+
+    <label for="leftExpr">
+      Expresión principal
+    </label>
+
+    <div class="hint-highlight">
+      Escribe solo la expresión en LaTeX, sin usar <code>$</code>.
+      Se agregará automáticamente <code>\operatorname{Sg}</code>.
+      Ejemplos:
+      <code>f'</code>,
+      <code>g(x)</code>,
+      <code>\frac{f}{g}</code>,
+      <code>\sin x</code>.
+    </div>
+
+    <div class="sg-input-row">
+
+      <div class="sg-fixed">
+        Sg
+      </div>
+
+      <input
+        type="text"
+        id="leftExpr"
+        value="f(x)"
+        autocomplete="off"
+        spellcheck="false"
+      >
+
+    </div>
+
+  </section>
+
+
+  <section>
+
+    <label for="bottomLeftExpr">
+      Expresión de la fila inferior
+    </label>
+
+    <div class="hint-highlight">
+      Esta expresión aparecerá debajo de la principal, a la izquierda de la recta.
+      Por ejemplo:
+      <code>\operatorname{Crec}\,f</code>,
+      <code>\operatorname{Var}\,f</code>,
+      <code>f'</code>,
+      <code>g</code>.
+      Déjala vacía si no quieres mostrar nada.
+    </div>
+
+    <input
+      type="text"
+      id="bottomLeftExpr"
+      value="\operatorname{Crec}\,f"
+      autocomplete="off"
+      spellcheck="false"
+    >
+
+  </section>
+
+
+  <section>
+
+    <label for="points">
+      Puntos de la recta
+    </label>
+
+    <div class="info">
+      Los puntos se escriben en <strong>LaTeX</strong>, sin usar
+      los signos <code>$</code>.
+      Separa los puntos mediante punto y coma <code>;</code>.
+      Los puntos se mostrarán <strong>exactamente en el orden en que los ingreses</strong>.
+      No se realiza ningún ordenamiento automático.
+      <br><br>
+      Ejemplo:
+      <code>1 ; 5</code>
+      o bien
+      <code>\alpha ; \frac{\pi}{2} ; \ln 3 ; \sqrt{5}</code>
+      <br><br>
+      Puedes dejar este campo <strong>vacío</strong> si la recta no tiene puntos.
+    </div>
+
+    <input
+      type="text"
+      id="points"
+      value="1 ; 5"
+      autocomplete="off"
+      spellcheck="false"
+    >
+
+    <div
+      class="err"
+      id="err"
+      role="alert"
+    ></div>
+
+  </section>
+
+
+  <section>
+
+    <h2>
+      Expresión en cada intervalo (fila superior)
+    </h2>
+
+    <div class="hint-highlight">
+      Cada intervalo admite cualquier código LaTeX:
+      <code>+</code>,
+      <code>-</code>,
+      <code>\nexists</code>,
+      <code>\leq 0</code>,
+      etc.
+    </div>
+
+    <div
+      class="grid"
+      id="intervals"
+    ></div>
+
+  </section>
+
+
+  <section>
+
+    <h2>
+      Expresión sobre cada punto
+    </h2>
+
+    <div class="hint-highlight">
+      También son campos LaTeX libres.
+      Ejemplos:
+      <code>0</code>,
+      <code>\nexists</code>,
+      <code>+\infty</code>.
+      Si activas <strong>Multiplicidad par</strong>,
+      el punto se dibuja con dos rayitas verticales.
+      También puedes ocultar la etiqueta que aparece debajo de cada punto.
+    </div>
+
+    <div
+      class="grid"
+      id="tops"
+    ></div>
+
+  </section>
+
+
+  <section>
+
+    <h2>
+      Fila inferior: expresiones en los intervalos
+    </h2>
+
+    <div class="hint-highlight">
+      Aquí puedes poner, por ejemplo:
+      <code>\nearrow</code>,
+      <code>\searrow</code>,
+      <code>\rightarrow</code>,
+      <code>\uparrow</code>,
+      etc.
+    </div>
+
+    <div
+      class="grid"
+      id="bottomIntervals"
+    ></div>
+
+  </section>
+
+
+  <section>
+
+    <h2>
+      Fila inferior: expresiones bajo los puntos
+    </h2>
+
+    <div class="hint-highlight">
+      Aquí puedes poner, por ejemplo:
+      <code>M</code>,
+      <code>m</code>,
+      <code>\text{máx}</code>,
+      <code>\text{mín}</code>,
+      etc.
+    </div>
+
+    <div
+      class="grid"
+      id="bottomPoints"
+    ></div>
+
+  </section>
+
+
+  <section>
+
+    <label for="arrowLabel">
+      Símbolo junto a la flecha
+    </label>
+
+    <div class="hint-highlight">
+      Escribe el símbolo o expresión que quieres mostrar
+      debajo de la recta, cerca de la flecha.
+      Se admite LaTeX.
+      Ejemplos:
+      <code>x</code>,
+      <code>t</code>,
+      <code>\theta</code>,
+      <code>x_1</code>.
+      Déjalo vacío si no quieres mostrar nada.
+    </div>
+
+    <input
+      type="text"
+      id="arrowLabel"
+      value="x"
+      autocomplete="off"
+      spellcheck="false"
+    >
+
+  </section>
+
+
+  <section>
+
+    <h2>
+      Descarga y código LaTeX
+    </h2>
+
+    <div class="row">
+
+      <button
+        class="btn"
+        id="dlpng"
+      >
+        Descargar PNG
+      </button>
+
+      <button
+        class="btn"
+        id="dlsvg"
+      >
+        Descargar SVG
+      </button>
+
+      <span
+        class="small-status"
+        id="dlmsg"
+        role="status"
+      ></span>
+
+    </div>
+
+    <textarea
+      id="code"
+      readonly
+      style="margin-top:12px"
+    ></textarea>
+
+    <div class="row">
+
+      <button
+        class="btn"
+        id="copy"
+      >
+        Copiar código
+      </button>
+
+      <label>
+        <input
+          type="checkbox"
+          id="full"
+        >
+        Documento completo (standalone)
+      </label>
+
+      <span
+        class="small-status"
+        id="msg"
+        role="status"
+      ></span>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<div class="preview-dock">
+
+  <div class="preview-dock-inner">
+
+    <div class="preview-dock-title">
+      Vista previa
+    </div>
+
+    <div
+      class="preview-scroll"
+      id="prev"
+    ></div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+const $ =
+  id =>
+    document.getElementById(id);
+
+let points = [];
+let intervalValues = [];
+let topValues = [];
+let evenMultiplicity = [];
+let showPointLabel = [];
+let bottomIntervalValues = [];
+let bottomPointValues = [];
+let lastSvg = null;
+let renderVersion = 0;
+
+
+/* =========================================================
+   PUNTOS
+   ========================================================= */
+
+function readPoints(){
+
+  return $('points')
+    .value
+    .split(';')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+}
+
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+
+function prepareState(){
+
+  points =
+    readPoints();
+
+  $('err').textContent =
+    '';
+
+
+  while(intervalValues.length < points.length + 1){
+
+    const i =
+      intervalValues.length;
+
+    intervalValues.push(
+      i % 2 === 0 ? '+' : '-'
+    );
+
+  }
+
+  intervalValues.length =
+    points.length + 1;
+
+
+  while(topValues.length < points.length){
+    topValues.push('0');
+  }
+
+  topValues.length =
+    points.length;
+
+
+  while(evenMultiplicity.length < points.length){
+    evenMultiplicity.push(false);
+  }
+
+  evenMultiplicity.length =
+    points.length;
+
+
+  while(showPointLabel.length < points.length){
+    showPointLabel.push(true);
+  }
+
+  showPointLabel.length =
+    points.length;
+
+
+  while(bottomIntervalValues.length < points.length + 1){
+    bottomIntervalValues.push('');
+  }
+
+  bottomIntervalValues.length =
+    points.length + 1;
+
+
+  while(bottomPointValues.length < points.length){
+    bottomPointValues.push('');
+  }
+
+  bottomPointValues.length =
+    points.length;
+
+
+  return true;
+
+}
+
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+
+function quickButton(
+  label,
+  value,
+  action
+){
+
+  const b =
+    document.createElement('button');
+
+  b.type =
+    'button';
+
+  b.textContent =
+    label;
+
+  b.onclick =
+    ()=> action(value);
+
+  return b;
+
+}
+
+
+/* =========================================================
+   TEXTO VISIBLE
+   ========================================================= */
+
+function visiblePointLabel(tex){
+
+  return String(tex)
+
+    .replace(/\\infty/g,'∞')
+    .replace(/\\pi/g,'π')
+    .replace(/\\alpha/g,'α')
+    .replace(/\\beta/g,'β')
+    .replace(/\\gamma/g,'γ')
+    .replace(/\\delta/g,'δ')
+    .replace(/\\theta/g,'θ')
+    .replace(/\\lambda/g,'λ')
+    .replace(/\\mu/g,'μ')
+    .replace(/\\omega/g,'ω');
+
+}
+
+
+/* =========================================================
+   CONTROLES
+   ========================================================= */
+
+function buildControls(){
+
+  prepareState();
+
+
+  /* -----------------------------------------------------
+     INTERVALOS SUPERIORES
+     ----------------------------------------------------- */
+
+  const I =
+    $('intervals');
+
+  I.innerHTML =
+    '';
+
+  for(let i=0; i<=points.length; i++){
+
+    const left =
+      i === 0
+      ? '−∞'
+      : visiblePointLabel(points[i-1]);
+
+    const right =
+      i === points.length
+      ? '+∞'
+      : visiblePointLabel(points[i]);
+
+    const card =
+      document.createElement('div');
+
+    card.className =
+      'cell';
+
+    const title =
+      document.createElement('b');
+
+    title.textContent =
+      `Intervalo ${i+1}`;
+
+    card.appendChild(title);
+
+    const literal =
+      document.createElement('div');
+
+    literal.className =
+      'interval-label-visible';
+
+    literal.textContent =
+      `(${left} ; ${right})`;
+
+    card.appendChild(literal);
+
+    const input =
+      document.createElement('input');
+
+    input.type =
+      'text';
+
+    input.spellcheck =
+      false;
+
+    input.value =
+      intervalValues[i];
+
+    input.placeholder =
+      'LaTeX';
+
+    input.oninput =
+      ()=>{
+        intervalValues[i] = input.value;
+        render();
+      };
+
+    card.appendChild(input);
+
+    const quick =
+      document.createElement('div');
+
+    quick.className =
+      'quick';
+
+    quick.appendChild(
+      quickButton('+','+',v=>{
+        intervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('−','-',v=>{
+        intervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('∄','\\nexists',v=>{
+        intervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('vacío','',v=>{
+        intervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    card.appendChild(quick);
+
+    I.appendChild(card);
+
+  }
+
+
+  /* -----------------------------------------------------
+     PUNTOS SUPERIORES
+     ----------------------------------------------------- */
+
+  const T =
+    $('tops');
+
+  T.innerHTML =
+    '';
+
+  points.forEach((point,i)=>{
+
+    const card =
+      document.createElement('div');
+
+    card.className =
+      'cell';
+
+    const title =
+      document.createElement('b');
+
+    title.textContent =
+      `Punto ${i+1}`;
+
+    card.appendChild(title);
+
+    const literal =
+      document.createElement('div');
+
+    literal.className =
+      'point-label-visible';
+
+    literal.textContent =
+      visiblePointLabel(point);
+
+    card.appendChild(literal);
+
+    const input =
+      document.createElement('input');
+
+    input.type =
+      'text';
+
+    input.spellcheck =
+      false;
+
+    input.value =
+      topValues[i];
+
+    input.placeholder =
+      'LaTeX';
+
+    input.oninput =
+      ()=>{
+        topValues[i] = input.value;
+        render();
+      };
+
+    card.appendChild(input);
+
+    const multLabel =
+      document.createElement('label');
+
+    multLabel.className =
+      'mult-box';
+
+    const multCheck =
+      document.createElement('input');
+
+    multCheck.type =
+      'checkbox';
+
+    multCheck.checked =
+      evenMultiplicity[i];
+
+    multCheck.onchange =
+      ()=>{
+        evenMultiplicity[i] = multCheck.checked;
+        render();
+      };
+
+    multLabel.appendChild(multCheck);
+
+    multLabel.appendChild(
+      document.createTextNode('Multiplicidad par')
+    );
+
+    card.appendChild(multLabel);
+
+    const showLabel =
+      document.createElement('label');
+
+    showLabel.className =
+      'mult-box';
+
+    const showCheck =
+      document.createElement('input');
+
+    showCheck.type =
+      'checkbox';
+
+    showCheck.checked =
+      showPointLabel[i];
+
+    showCheck.onchange =
+      ()=>{
+        showPointLabel[i] = showCheck.checked;
+        render();
+      };
+
+    showLabel.appendChild(showCheck);
+
+    showLabel.appendChild(
+      document.createTextNode('Mostrar etiqueta debajo')
+    );
+
+    card.appendChild(showLabel);
+
+    const quick =
+      document.createElement('div');
+
+    quick.className =
+      'quick';
+
+    quick.appendChild(
+      quickButton('0','0',v=>{
+        topValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('∄','\\nexists',v=>{
+        topValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('vacío','',v=>{
+        topValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    card.appendChild(quick);
+
+    T.appendChild(card);
+
+  });
+
+
+  /* -----------------------------------------------------
+     INTERVALOS INFERIORES
+     ----------------------------------------------------- */
+
+  const BI =
+    $('bottomIntervals');
+
+  BI.innerHTML =
+    '';
+
+  for(let i=0; i<=points.length; i++){
+
+    const left =
+      i === 0
+      ? '−∞'
+      : visiblePointLabel(points[i-1]);
+
+    const right =
+      i === points.length
+      ? '+∞'
+      : visiblePointLabel(points[i]);
+
+    const card =
+      document.createElement('div');
+
+    card.className =
+      'cell';
+
+    const title =
+      document.createElement('b');
+
+    title.textContent =
+      `Intervalo ${i+1}`;
+
+    card.appendChild(title);
+
+    const literal =
+      document.createElement('div');
+
+    literal.className =
+      'interval-label-visible';
+
+    literal.textContent =
+      `(${left} ; ${right})`;
+
+    card.appendChild(literal);
+
+    const input =
+      document.createElement('input');
+
+    input.type =
+      'text';
+
+    input.spellcheck =
+      false;
+
+    input.value =
+      bottomIntervalValues[i];
+
+    input.placeholder =
+      'LaTeX';
+
+    input.oninput =
+      ()=>{
+        bottomIntervalValues[i] = input.value;
+        render();
+      };
+
+    card.appendChild(input);
+
+    const quick =
+      document.createElement('div');
+
+    quick.className =
+      'quick';
+
+    quick.appendChild(
+      quickButton('↗','\\nearrow',v=>{
+        bottomIntervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('↘','\\searrow',v=>{
+        bottomIntervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('→','\\rightarrow',v=>{
+        bottomIntervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('vacío','',v=>{
+        bottomIntervalValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    card.appendChild(quick);
+
+    BI.appendChild(card);
+
+  }
+
+
+  /* -----------------------------------------------------
+     PUNTOS INFERIORES
+     ----------------------------------------------------- */
+
+  const BP =
+    $('bottomPoints');
+
+  BP.innerHTML =
+    '';
+
+  points.forEach((point,i)=>{
+
+    const card =
+      document.createElement('div');
+
+    card.className =
+      'cell';
+
+    const title =
+      document.createElement('b');
+
+    title.textContent =
+      `Punto ${i+1}`;
+
+    card.appendChild(title);
+
+    const literal =
+      document.createElement('div');
+
+    literal.className =
+      'point-label-visible';
+
+    literal.textContent =
+      visiblePointLabel(point);
+
+    card.appendChild(literal);
+
+    const input =
+      document.createElement('input');
+
+    input.type =
+      'text';
+
+    input.spellcheck =
+      false;
+
+    input.value =
+      bottomPointValues[i];
+
+    input.placeholder =
+      'LaTeX';
+
+    input.oninput =
+      ()=>{
+        bottomPointValues[i] = input.value;
+        render();
+      };
+
+    card.appendChild(input);
+
+    const quick =
+      document.createElement('div');
+
+    quick.className =
+      'quick';
+
+    quick.appendChild(
+      quickButton('M','M',v=>{
+        bottomPointValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('m','m',v=>{
+        bottomPointValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    quick.appendChild(
+      quickButton('vacío','',v=>{
+        bottomPointValues[i] = v;
+        input.value = v;
+        render();
+      })
+    );
+
+    card.appendChild(quick);
+
+    BP.appendChild(card);
+
+  });
+
+}
+
+
+/* =========================================================
+   MATHJAX NORMAL
+   ========================================================= */
+
+async function mathFragment(
+  tex,
+  x,
+  y,
+  height,
+  align='center'
+){
+
+  if(!tex || !String(tex).trim()){
+    return '';
+  }
+
+  try{
+
+    await MathJax.startup.promise;
+
+    const container =
+      await MathJax.tex2svgPromise(
+        String(tex),
+        {
+          display:false
+        }
+      );
+
+    const source =
+      container.querySelector('svg');
+
+    if(!source){
+      return '';
+    }
+
+    const viewBox =
+      source
+        .getAttribute('viewBox')
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+
+    const vbX =
+      viewBox[0];
+
+    const vbY =
+      viewBox[1];
+
+    const vbW =
+      viewBox[2];
+
+    const vbH =
+      viewBox[3];
+
+    if(!vbW || !vbH){
+      return '';
+    }
+
+    const width =
+      height * vbW / vbH;
+
+    let drawX;
+
+    if(align === 'right'){
+      drawX = x - width;
+    }
+    else{
+      drawX = x - width/2;
+    }
+
+    const drawY =
+      y - height/2;
+
+    return `
+      <svg
+        x="${drawX}"
+        y="${drawY}"
+        width="${width}"
+        height="${height}"
+        viewBox="${vbX} ${vbY} ${vbW} ${vbH}"
+        preserveAspectRatio="xMidYMid meet"
+        overflow="visible"
+        color="currentColor"
+      >
+        ${source.innerHTML}
+      </svg>
+    `;
+
+  }
+
+  catch(e){
+
+    console.error(
+      'Error LaTeX:',
+      tex,
+      e
+    );
+
+    return '';
+
+  }
+
+}
+
+
+/* =========================================================
+   MATHJAX CON TAMAÑO TIPOGRÁFICO UNIFORME
+   (para los valores de x debajo de la recta)
+   ========================================================= */
+
+async function mathFragmentUniform(
+  tex,
+  x,
+  baselineY,
+  scale = 17
+){
+
+  if(!tex || !String(tex).trim()){
+    return '';
+  }
+
+  try{
+
+    await MathJax.startup.promise;
+
+    const container =
+      await MathJax.tex2svgPromise(
+        String(tex),
+        {
+          display:false
+        }
+      );
+
+    const source =
+      container.querySelector('svg');
+
+    if(!source){
+      return '';
+    }
+
+    const viewBox =
+      source
+        .getAttribute('viewBox')
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+
+    const vbX =
+      viewBox[0];
+
+    const vbY =
+      viewBox[1];
+
+    const vbW =
+      viewBox[2];
+
+    const vbH =
+      viewBox[3];
+
+    if(!vbW || !vbH){
+      return '';
+    }
+
+    const heightAttr =
+      source.getAttribute('height') || '1ex';
+
+    const widthAttr =
+      source.getAttribute('width') || '1ex';
+
+    const hMatch =
+      heightAttr.match(/([0-9.]+)/);
+
+    const wMatch =
+      widthAttr.match(/([0-9.]+)/);
+
+    let naturalH =
+      hMatch
+      ? parseFloat(hMatch[1])
+      : 1;
+
+    let naturalW =
+      wMatch
+      ? parseFloat(wMatch[1])
+      : naturalH * vbW / vbH;
+
+    if(!Number.isFinite(naturalH) || naturalH <= 0){
+      naturalH = 1;
+    }
+
+    if(!Number.isFinite(naturalW) || naturalW <= 0){
+      naturalW = naturalH * vbW / vbH;
+    }
+
+    const height =
+      naturalH * scale;
+
+    const width =
+      naturalW * scale;
+
+    const drawX =
+      x - width/2;
+
+    const drawY =
+      baselineY - height/2;
+
+    return `
+      <svg
+        x="${drawX}"
+        y="${drawY}"
+        width="${width}"
+        height="${height}"
+        viewBox="${vbX} ${vbY} ${vbW} ${vbH}"
+        preserveAspectRatio="xMidYMid meet"
+        overflow="visible"
+        color="currentColor"
+      >
+        ${source.innerHTML}
+      </svg>
+    `;
+
+  }
+
+  catch(e){
+
+    console.error(
+      'Error LaTeX:',
+      tex,
+      e
+    );
+
+    return '';
+
+  }
+
+}
+
+
+/* =========================================================
+   ETIQUETA IZQUIERDA SUPERIOR
+   ========================================================= */
+
+function fullLeftExpression(){
+
+  const expr =
+    $('leftExpr')
+      .value
+      .trim();
+
+  if(expr){
+    return `\\operatorname{Sg}\\,${expr}`;
+  }
+
+  return '\\operatorname{Sg}';
+
+}
+
+
+/* =========================================================
+   ETIQUETA IZQUIERDA INFERIOR
+   ========================================================= */
+
+function fullBottomLeftExpression(){
+
+  return $('bottomLeftExpr')
+    .value
+    .trim();
+
+}
+
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+
+async function render(){
+
+  const myVersion =
+    ++renderVersion;
+
+  prepareState();
+
+  await MathJax.startup.promise;
+
+  if(myVersion !== renderVersion){
+    return;
+  }
+
+  const n =
+    points.length;
+
+  const U =
+    175;
+
+  const LM =
+    235;
+
+  const RM =
+    95;
+
+  const y0 =
+    88;
+
+  const yTopRow =
+    y0 - 31;
+
+  const yPointLabels =
+    y0 + 32;
+
+  const yBottomRow =
+    y0 + 70;
+
+  const H =
+    240;
+
+  const xs =
+    points.map(
+      (_,i)=>
+        LM + U + i*U
+    );
+
+  const lineEnd =
+    n === 0
+    ? LM + 2*U
+    : n === 1
+      ? LM + 2*U
+      : xs[n-1] + U;
+
+  const W =
+    lineEnd + RM;
+
+  const centers =
+    [];
+
+  if(n === 0){
+
+    centers.push(
+      (LM + lineEnd) / 2
+    );
+
+  }
+
+  else{
+
+    centers.push(
+      LM + U/2
+    );
+
+    for(let i=1; i<n; i++){
+
+      centers.push(
+        (xs[i-1] + xs[i]) / 2
+      );
+
+    }
+
+    centers.push(
+      xs[n-1] + U/2
+    );
+
+  }
+
+  let svg =
+    `<svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="${W}"
+      height="${H}"
+      viewBox="0 0 ${W} ${H}"
+      role="img"
+      aria-label="Recta de signos"
+      color="currentColor"
+    >`;
+
+  svg += `
+    <defs>
+      <marker
+        id="arrow"
+        markerWidth="10"
+        markerHeight="10"
+        refX="9"
+        refY="3"
+        orient="auto"
+        markerUnits="strokeWidth"
+      >
+        <path
+          d="M0,0 L0,6 L9,3 z"
+          fill="currentColor"
+        />
+      </marker>
+    </defs>
+  `;
+
+  /* ETIQUETA IZQUIERDA SUPERIOR */
+
+  svg +=
+    await mathFragment(
+      fullLeftExpression(),
+      LM - 18,
+      yTopRow,
+      29,
+      'right'
+    );
+
+  /* ETIQUETA IZQUIERDA INFERIOR */
+
+  const bottomLeft =
+    fullBottomLeftExpression();
+
+  if(bottomLeft){
+
+    svg +=
+      await mathFragment(
+        bottomLeft,
+        LM - 18,
+        yBottomRow,
+        28,
+        'right'
+      );
+
+  }
+
+  /* RECTA */
+
+  svg += `
+    <line
+      x1="${LM}"
+      y1="${y0}"
+      x2="${lineEnd}"
+      y2="${y0}"
+      stroke="currentColor"
+      stroke-width="1.6"
+      marker-end="url(#arrow)"
+    />
+  `;
+
+  /* SÍMBOLO JUNTO A LA FLECHA */
+
+  const arrowLabel =
+    $('arrowLabel')
+      .value
+      .trim();
+
+  if(arrowLabel){
+
+    svg +=
+      await mathFragment(
+        arrowLabel,
+        lineEnd - 15,
+        y0 + 24,
+        14,
+        'center'
+      );
+
+  }
+
+  /* PUNTOS */
+
+  for(let i=0; i<n; i++){
+
+    const x =
+      xs[i];
+
+    const top =
+      topValues[i].trim();
+
+    const bottomPoint =
+      bottomPointValues[i].trim();
+
+    if(evenMultiplicity[i]){
+
+      const sep =
+        2;
+
+      svg += `
+        <line
+          x1="${x-sep}"
+          y1="${y0+7}"
+          x2="${x-sep}"
+          y2="${y0-8}"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+
+        <line
+          x1="${x+sep}"
+          y1="${y0+7}"
+          x2="${x+sep}"
+          y2="${y0-8}"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      `;
+
+    }
+
+    else{
+
+      svg += `
+        <line
+          x1="${x}"
+          y1="${y0+7}"
+          x2="${x}"
+          y2="${y0-8}"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      `;
+
+    }
+
+    if(showPointLabel[i]){
+
+      svg +=
+        await mathFragmentUniform(
+          points[i],
+          x,
+          yPointLabels,
+          17
+        );
+
+    }
+
+    if(top){
+
+      svg +=
+        await mathFragment(
+          top,
+          x,
+          yTopRow,
+          29,
+          'center'
+        );
+
+    }
+
+    if(bottomPoint){
+
+      svg +=
+        await mathFragment(
+          bottomPoint,
+          x,
+          yBottomRow,
+          28,
+          'center'
+        );
+
+    }
+
+  }
+
+  /* INTERVALOS SUPERIORES */
+
+  for(let i=0; i<intervalValues.length; i++){
+
+    const tex =
+      intervalValues[i].trim();
+
+    if(!tex){
+      continue;
+    }
+
+    svg +=
+      await mathFragment(
+        tex,
+        centers[i],
+        yTopRow,
+        29,
+        'center'
+      );
+
+  }
+
+  /* INTERVALOS INFERIORES */
+
+  for(let i=0; i<bottomIntervalValues.length; i++){
+
+    const tex =
+      bottomIntervalValues[i].trim();
+
+    if(!tex){
+      continue;
+    }
+
+    svg +=
+      await mathFragment(
+        tex,
+        centers[i],
+        yBottomRow,
+        28,
+        'center'
+      );
+
+  }
+
+  svg +=
+    '</svg>';
+
+  if(myVersion !== renderVersion){
+    return;
+  }
+
+  lastSvg = {
+    svg,
+    w:W,
+    h:H
+  };
+
+  $('prev').innerHTML =
+    svg;
+
+  generateTikz();
+
+}
+
+
+/* =========================================================
+   TIKZ
+   ========================================================= */
+
+function generateTikz(){
+
+  const n =
+    points.length;
+
+  const X0 =
+    2;
+
+  const DX =
+    3;
+
+  const L =
+    n === 0
+    ? 4
+    : X0 + DX*(n-1) + 2;
+
+  const xs =
+    points.map(
+      (_,i)=>
+        X0 + DX*i
+    );
+
+  const centers =
+    [];
+
+  if(n === 0){
+
+    centers.push(
+      L/2
+    );
+
+  }
+
+  else{
+
+    centers.push(
+      1
+    );
+
+    for(let i=1; i<n; i++){
+
+      centers.push(
+        (xs[i-1] + xs[i]) / 2
+      );
+
+    }
+
+    centers.push(
+      xs[n-1] + 1
+    );
+
+  }
+
+  let t =
+    [];
+
+  if($('full').checked){
+
+    t.push(
+      '\\documentclass[border=5pt]{standalone}',
+      '\\usepackage{tikz}',
+      '\\usepackage{amsmath}',
+      '\\usepackage{amssymb}',
+      '\\begin{document}'
+    );
+
+  }
+
+  t.push(
+    '\\begin{tikzpicture}'
+  );
+
+  /* ETIQUETA IZQUIERDA SUPERIOR */
+
+  t.push(
+    `  \\node[anchor=east] at (-0.25,0.5) {$${fullLeftExpression()}$};`
+  );
+
+  /* ETIQUETA IZQUIERDA INFERIOR */
+
+  const bottomLeft =
+    fullBottomLeftExpression();
+
+  if(bottomLeft){
+
+    t.push(
+      `  \\node[anchor=east] at (-0.25,-1.0) {$${bottomLeft}$};`
+    );
+
+  }
+
+  /* RECTA */
+
+  t.push(
+    `  \\draw[->] (0,0) -- (${L},0);`
+  );
+
+  /* SÍMBOLO JUNTO A LA FLECHA */
+
+  const arrowLabel =
+    $('arrowLabel')
+      .value
+      .trim();
+
+  if(arrowLabel){
+
+    t.push(
+      `  \\node[below=3pt,scale=0.55] at (${L-0.25},0) {$${arrowLabel}$};`
+    );
+
+  }
+
+  /* PUNTOS */
+
+  for(let i=0; i<n; i++){
+
+    const x =
+      xs[i];
+
+    if(evenMultiplicity[i]){
+
+      const leftX =
+        (x - 0.035).toFixed(3);
+
+      const rightX =
+        (x + 0.035).toFixed(3);
+
+      t.push(
+        `  \\draw (${leftX},-0.12) -- (${leftX},0.12);`,
+        `  \\draw (${rightX},-0.12) -- (${rightX},0.12);`
+      );
+
+    }
+
+    else{
+
+      t.push(
+        `  \\draw (${x},-0.12) -- (${x},0.12);`
+      );
+
+    }
+
+    if(showPointLabel[i]){
+
+      t.push(
+        `  \\node[below=2pt] at (${x},-0.12) {$${points[i]}$};`
+      );
+
+    }
+
+    const top =
+      topValues[i].trim();
+
+    if(top){
+
+      t.push(
+        `  \\node at (${x},0.5) {$${top}$};`
+      );
+
+    }
+
+    const bottomPoint =
+      bottomPointValues[i].trim();
+
+    if(bottomPoint){
+
+      t.push(
+        `  \\node at (${x},-1.0) {$${bottomPoint}$};`
+      );
+
+    }
+
+  }
+
+  /* INTERVALOS SUPERIORES */
+
+  for(let i=0; i<intervalValues.length; i++){
+
+    const tex =
+      intervalValues[i].trim();
+
+    if(!tex){
+      continue;
+    }
+
+    t.push(
+      `  \\node at (${centers[i]},0.5) {$${tex}$};`
+    );
+
+  }
+
+  /* INTERVALOS INFERIORES */
+
+  for(let i=0; i<bottomIntervalValues.length; i++){
+
+    const tex =
+      bottomIntervalValues[i].trim();
+
+    if(!tex){
+      continue;
+    }
+
+    t.push(
+      `  \\node at (${centers[i]},-1.0) {$${tex}$};`
+    );
+
+  }
+
+  t.push(
+    '\\end{tikzpicture}'
+  );
+
+  if($('full').checked){
+
+    t.push(
+      '\\end{document}'
+    );
+
+  }
+
+  $('code').value =
+    t.join('\n');
+
+}
+
+
+/* =========================================================
+   ACTUALIZACIÓN
+   ========================================================= */
+
+function updatePoints(){
+
+  buildControls();
+  render();
+
+}
+
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+
+$('points').addEventListener(
+  'input',
+  updatePoints
+);
+
+$('leftExpr').addEventListener(
+  'input',
+  render
+);
+
+$('bottomLeftExpr').addEventListener(
+  'input',
+  render
+);
+
+$('arrowLabel').addEventListener(
+  'input',
+  render
+);
+
+$('full').addEventListener(
+  'change',
+  generateTikz
+);
+
+
+/* =========================================================
+   COPIAR
+   ========================================================= */
+
+$('copy').onclick =
+async ()=>{
+
+  const ta =
+    $('code');
+
+  try{
+
+    await navigator.clipboard.writeText(
+      ta.value
+    );
+
+  }
+
+  catch(e){
+
+    ta.select();
+    document.execCommand('copy');
+
+  }
+
+  $('msg').textContent =
+    'Copiado';
+
+  setTimeout(
+    ()=>{
+      $('msg').textContent = '';
+    },
+    1800
+  );
+
+};
+
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+
+function note(t){
+
+  $('dlmsg').textContent =
+    t;
+
+  setTimeout(
+    ()=>{
+      $('dlmsg').textContent = '';
+    },
+    2500
+  );
+
+}
+
+
+/* =========================================================
+   EXPORTAR SVG
+   ========================================================= */
+
+function exportSvg(){
+
+  if(!lastSvg){
+    return '';
+  }
+
+  return lastSvg.svg.replace(
+    /currentColor/g,
+    '#000000'
+  );
+
+}
+
+
+/* =========================================================
+   GUARDAR
+   ========================================================= */
+
+function save(
+  filename,
+  data,
+  type
+){
+
+  try{
+
+    let blob;
+
+    if(data instanceof Blob){
+      blob = data;
+    }
+    else{
+      blob = new Blob(
+        [data],
+        {
+          type:type
+        }
+      );
+    }
+
+    const url =
+      URL.createObjectURL(blob);
+
+    const a =
+      document.createElement('a');
+
+    a.href =
+      url;
+
+    a.download =
+      filename;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(
+      ()=>{
+        URL.revokeObjectURL(url);
+      },
+      1000
+    );
+
+    note('Archivo descargado');
+
+  }
+
+  catch(e){
+
+    console.error(e);
+    note('No se pudo descargar el archivo');
+
+  }
+
+}
+
+
+/* =========================================================
+   DESCARGAR SVG
+   ========================================================= */
+
+$('dlsvg').onclick =
+()=>{
+
+  if(!lastSvg){
+    note('No hay imagen para descargar');
+    return;
+  }
+
+  save(
+    'recta-de-signos.svg',
+    exportSvg(),
+    'image/svg+xml;charset=utf-8'
+  );
+
+};
+
+
+/* =========================================================
+   DESCARGAR PNG
+   ========================================================= */
+
+$('dlpng').onclick =
+()=>{
+
+  if(!lastSvg){
+    note('No hay imagen para descargar');
+    return;
+  }
+
+  const scale =
+    3;
+
+  const img =
+    new Image();
+
+  img.onload =
+    ()=>{
+
+      const canvas =
+        document.createElement('canvas');
+
+      canvas.width =
+        lastSvg.w * scale;
+
+      canvas.height =
+        lastSvg.h * scale;
+
+      const ctx =
+        canvas.getContext('2d');
+
+      ctx.fillStyle =
+        '#ffffff';
+
+      ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      canvas.toBlob(
+        blob=>{
+
+          if(!blob){
+            note('No se pudo generar el PNG');
+            return;
+          }
+
+          save(
+            'recta-de-signos.png',
+            blob,
+            'image/png'
+          );
+
+        },
+        'image/png'
+      );
+
+    };
+
+  img.onerror =
+    ()=>{
+      note('No se pudo generar el PNG');
+    };
+
+  img.src =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      exportSvg()
+    );
+
+};
+
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+
+window.addEventListener(
+  'load',
+  async ()=>{
+
+    await MathJax.startup.promise;
+
+    buildControls();
+    render();
+
+  }
+);
+
+</script>
+
+</body>
+</html>
